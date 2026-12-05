@@ -386,7 +386,7 @@ table.mltable{border-collapse:collapse;font-size:14px;width:100%;min-width:560px
   <header class="vhead">
     <span class="dlabel">텍스트 데이터</span>
     <h1>단어는 번호와 좌표로 바뀝니다</h1>
-    <div class="flowline"><span>문장</span><i>→</i><span>문자 코드</span><i>→</i><span>토큰</span><i>→</i><span>임베딩</span></div>
+    <div class="flowline"><span>문자</span><i>→</i><span>문자 코드 / 이진수</span></div>
   </header>
 
   <div class="panel">
@@ -811,13 +811,14 @@ function renderSoundCompare(){
     const high=f.pitch>170;
     $('.stat',card).innerHTML = `0.02초 동안 약 <b>${Math.round(f.pitch*0.02)}번</b>, 1초에 <b>${Math.round(f.pitch)}번</b> 진동 → 진동 횟수가 ${high?'많아 <b>높은 목소리</b>':'적어 <b>낮은 목소리</b>'}`;
     if(k==='girl') return;
-    const envS=Math.max(0,pearson(base.env10,f.env10)), pS=1-Math.abs(base.pitch-f.pitch)/Math.max(base.pitch,f.pitch), tot=Math.round((envS+pS)/2*100);
+    /* 닮은 정도: 진동 크기 숫자들이 변하는 패턴만 비교 */
+    const tot=Math.round(Math.max(0,pearson(base.env10,f.env10))*100);
     $('.pct',card).textContent=tot+'%'; $('.bar i',card).style.width=tot+'%';
-    $('.parts',card).textContent = `소리 크기가 변하는 모양 ${Math.round(envS*100)}% · 1초에 진동하는 횟수 ${Math.round(pS*100)}%의 평균`;
+    $('.parts',card).textContent = '진동 크기 숫자들이 변하는 패턴을 비교한 값';
     const v=$('.verdict',card); v.textContent=tot>=85?'비슷함':'다름'; v.className='tag verdict '+(tot>=85?'same':'diff');
   });
-  $('#sndJudge').innerHTML = ['girl2','boy'].map(k=>{ const f=feat(k), envS=Math.max(0,pearson(base.env10,f.env10)), pS=1-Math.abs(base.pitch-f.pitch)/Math.max(base.pitch,f.pitch), tot=Math.round((envS+pS)/2*100), ok=tot>=85;
-    return `<div class="jrow"><span class="who">${VOICES[k].name}</span><span class="why">1초에 <b>${Math.round(f.pitch)}번</b> 진동, 여학생과 변화 패턴이 <b>${tot}%</b> 비슷함</span><span class="tag ${ok?'same':'diff'}">${ok?'AI 판단: 여학생과 비슷한 높은 목소리':'AI 판단: 여학생과 다른 낮은 목소리'}</span></div>`; }).join('');
+  $('#sndJudge').innerHTML = ['girl2','boy'].map(k=>{ const f=feat(k), tot=Math.round(Math.max(0,pearson(base.env10,f.env10))*100), ok=tot>=85;
+    return `<div class="jrow"><span class="who">${VOICES[k].name}</span><span class="why">여학생과 진동 크기의 변화 패턴이 <b>${tot}%</b> 비슷함</span><span class="tag ${ok?'same':'diff'}">${ok?'AI 판단: 여학생과 비슷한 목소리':'AI 판단: 여학생과 다른 목소리'}</span></div>`; }).join('');
 }
 function renderSound(){ renderSoundTop(); renderSoundZoom(); renderSoundCompare(); }
 async function playVoice(k){
